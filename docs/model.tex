@@ -1,0 +1,189 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
+\graphicspath{{../figures/}}
+
+\title{\textbf{The double-cone paradox}\\[2pt]
+\large Energy model, equation of motion and comparison with video data}
+\author{Daniel Parra Parra}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent A double cone placed at the low end of two diverging, upward-sloping rails rolls
+towards the high end by itself. The cone does not violate anything: as the rails open, the
+contact points move towards the tips of the cone, and the cone sinks between the rails faster
+than the rails rise. Its centre of mass goes down. This note derives the model implemented in
+\texttt{double\_cone.py} and compares it with velocities obtained by video tracking of a wooden
+double cone.
+\end{abstract}
+
+\section{Geometry}
+
+Two straight rails start at a common vertex $O$ and open at a full angle $\alpha$. The
+coordinate $x$ runs horizontally along their bisector. The rails rise from a height $H_1$ at the
+vertex to $H_2$ at their far end; each rail has length $L_p$, so its projection on the bisector
+is $L_p\cos(\alpha/2)$ and
+\begin{equation}
+H(x) = H_1 + s_{\text{rail}}\,x, \qquad
+s_{\text{rail}} = \frac{H_2-H_1}{L_p\cos(\alpha/2)} .
+\label{eq:rail}
+\end{equation}
+
+The double cone has equatorial radius $R$, and each of its two halves has height $L_c$. At a
+distance $x$ from the vertex the rails are separated by $2x\tan(\alpha/2)$, so each rail touches
+the cone at a distance $x\tan(\alpha/2)$ from the equator. The radius of the cone at that point
+is the \emph{rolling radius}
+\begin{equation}
+r(x) = R - s_{\text{sink}}\,x, \qquad
+s_{\text{sink}} = \frac{R}{L_c}\tan\frac{\alpha}{2} .
+\label{eq:r}
+\end{equation}
+The contact reaches the tips ($r=0$) at $x_{\text{tip}} = L_c/\tan(\alpha/2)$, where the cone
+falls between the rails.
+
+Taking the contact points to lie vertically below the axis, the height of the centre of mass is
+\begin{equation}
+h(x) = H(x) + r(x) = H_1 + R - \left(s_{\text{sink}} - s_{\text{rail}}\right)x .
+\label{eq:h}
+\end{equation}
+
+\paragraph{Condition for the paradox.} The centre of mass goes down while the cone moves
+``uphill'' if $dh/dx<0$:
+\begin{equation}
+\boxed{\;\frac{R}{L_c}\tan\frac{\alpha}{2} \;>\; \frac{H_2-H_1}{L_p\cos(\alpha/2)}\;}
+\label{eq:condition}
+\end{equation}
+The left-hand side is how fast the cone sinks between the rails; the right-hand side is how
+fast the rails rise. The path of the centre of mass is a straight line going down.
+
+\section{Energy conservation}
+
+For rolling without slipping the angular velocity is $\omega = v/r(x)$, where $v=\dot x$ is the
+speed of the centre of mass. With $I = k\,mR^2$ the mechanical energy per unit mass is
+\begin{equation}
+\frac{E}{m} = g\,h(x) + \frac{1}{2}F(x)\,v^2, \qquad
+F(x) = 1 + \frac{I}{m\,r(x)^2} = 1 + k\,\frac{R^2}{r(x)^2}.
+\label{eq:energy}
+\end{equation}
+For a solid double cone about its symmetry axis, $k = 3/10$. Starting from rest at $x=0$:
+\begin{equation}
+v(x) = \sqrt{\frac{2g\,\bigl[h(0)-h(x)\bigr]}{1 + k\,R^2/r(x)^2}}
+     = \sqrt{\frac{2g\left(s_{\text{sink}}-s_{\text{rail}}\right)x}{1 + k\,R^2/r(x)^2}} .
+\label{eq:v}
+\end{equation}
+
+The numerator grows linearly with $x$, but the denominator diverges as $r\to 0$. The speed
+therefore rises, reaches a maximum, and then \emph{decreases} even though the centre of mass
+keeps going down: the cone must spin faster and faster to advance on an ever smaller rolling
+radius, and rotation takes almost all of the released energy.
+
+\section{Equation of motion}
+
+Setting $dE/dt = 0$ in \eqref{eq:energy} gives the equation that the code integrates in time:
+\begin{equation}
+\ddot x = \frac{g\left(s_{\text{sink}}-s_{\text{rail}}\right) - \tfrac12 F'(x)\,\dot x^2}{F(x)},
+\qquad
+F'(x) = \frac{2k R^2 s_{\text{sink}}}{r(x)^3}.
+\label{eq:motion}
+\end{equation}
+It is solved with a hand-written fourth-order Runge--Kutta scheme
+($\Delta t = 10^{-4}$~s). The rolling angle used in the animation follows from
+$d\varphi = dx/r(x)$. As a check, the integrated trajectory is compared with the closed form
+\eqref{eq:v}: for $\alpha = 44^\circ$ and $0\le x\le 20$~cm the two agree to
+$2\times10^{-13}$~cm/s and the energy is conserved to $10^{-14}$ of the released energy.
+
+\section{Experiment}
+
+A solid wooden double cone ($R = 4.7$~cm, $L_c = 10.5$~cm) was released on wooden rails
+($L_p = 55$~cm, $H_1 = 4$~cm, $H_2 = 7$~cm) opening at $34^\circ$, $44^\circ$, $54^\circ$ and
+$64^\circ$. Five videos per angle were analysed with Tracker, following a marker on the axis of
+the cone. The position is measured from the first tracked frame, and the model assumes that
+the cone is released at the vertex.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{velocity_vs_angle.png}
+\caption{Speed of the centre of mass against position. Points: every tracked frame of the five
+videos. Solid line: Eq.~\eqref{eq:v} with $k=3/10$, no free parameters. Dashed: the same
+equation with $k$ fitted. The lighter band is the range used for the errors.}
+\label{fig:v}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ccccc}
+\toprule
+$\alpha$ & points & RMS error, $k = 0.30$ & fitted $k$ & RMS error, fitted \\
+\midrule
+$34^\circ$ & 324 & 4.3 cm/s  & 0.39 & 4.0 cm/s \\
+$44^\circ$ & 238 & 5.3 cm/s  & 0.54 & 2.5 cm/s \\
+$54^\circ$ & 165 & 10.5 cm/s & 0.59 & 8.5 cm/s \\
+$64^\circ$ & 66  & 12.2 cm/s & 1.10 & 4.8 cm/s \\
+\bottomrule
+\end{tabular}
+\caption{Model against data for $0.3~\text{cm} < x < 0.75\,x_{\text{tip}}$.}
+\label{tab:rms}
+\end{table}
+
+\paragraph{What the model gets right.} With no adjustable parameter, Eq.~\eqref{eq:v}
+reproduces the shape of the curves: the fast initial rise, the maximum of 30--40~cm/s and the
+slowing down before the cone falls through. It also gets the first centimetres right at all
+four angles.
+
+\paragraph{Where it fails.} The ideal model is systematically too fast near the maximum (about
+20\% at $44^\circ$). Letting $k$ vary improves the fit, but the fitted value is different at
+each angle (0.39 to 1.10). A single ``effective moment of inertia'' therefore does not explain
+the data, and the fitted $k$ should be read only as a measure of the mismatch.
+
+\paragraph{Centre of mass.} Four further videos tracked the height of the axis directly
+(Fig.~\ref{fig:com}). In all four the centre of mass goes down, by 0.5 to 1.2~cm over 13~cm of
+travel, which is the direct confirmation of the mechanism. The measured slopes, $-0.04$ to
+$-0.09$, are smaller than the $-0.12$ that Eq.~\eqref{eq:h} gives for $44^\circ$. The opening
+angle of these four videos was not recorded with the data, so this comparison is only
+indicative.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.5\linewidth]{com_descent.png}
+\caption{Change in height against horizontal displacement. Lines: model for $44^\circ$.
+Points: tracked centre of mass in four videos.}
+\label{fig:com}
+\end{figure}
+
+\section{Limits of the model}
+
+\begin{itemize}
+\item \textbf{Contact geometry.} The contact points are not exactly below the axis: they lie
+on a plane that is tilted with respect to the vertical. The exact treatment is given by Gandhi
+and Efthimiou \cite{gandhi}; it is not implemented here.
+\item \textbf{No losses.} Rolling resistance and slipping are ignored. Slipping was not checked and cannot be ruled out, especially near the tips.
+\item \textbf{Parameters.} The dimensions are taken from the 2022 lab notes and have no recorded
+uncertainty. The model is sensitive to the small difference
+$s_{\text{sink}} - s_{\text{rail}}$.
+\item \textbf{Release point.} The distance between the vertex and the actual release point was
+not measured; the model assumes it is zero.
+\item \textbf{Data.} At $54^\circ$ and $64^\circ$ the runs are short (15 to 40 frames) and the
+scatter between videos is large.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{gandhi} S.~C.~Gandhi and C.~J.~Efthimiou, ``The ascending double-cone: a closer look
+at a familiar demonstration,'' \emph{Eur.\ J.\ Phys.}\ \textbf{26}, 681 (2005),
+arXiv:physics/0501135.
+\bibitem{balta} N.~Balta, ``New versions of the rolling double cone,''
+\emph{Phys.\ Teach.}\ \textbf{40}, 156 (2002).
+\bibitem{agliolo} A.~Agliolo Gallitto and E.~Fiordilino, ``The double cone: a mechanical
+paradox or a geometrical constraint?,'' \emph{Phys.\ Educ.}\ \textbf{46}, 682 (2011).
+\end{thebibliography}
+
+\end{document}
