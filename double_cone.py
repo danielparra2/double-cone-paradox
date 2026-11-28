@@ -32,9 +32,14 @@ DATA_DIR = ROOT / "data"
 G = 980.0                 # cm/s^2
 K_SOLID = 3.0 / 10.0      # I = (3/10) m R^2 for a solid double cone about its axis
 
-# Palette (GitHub dark)
-BG, GRID, FG, MUTED = "#0d1117", "#21262d", "#c9d1d9", "#8b949e"
-GREEN, ORANGE, BLUE, YELLOW, PINK = "#39D353", "#F0883E", "#58A6FF", "#E3B341", "#F778BA"
+# Palette (Editorial Cream)
+BG, GRID, FG, MUTED = "#FAF7F0", "#D8D0C0", "#1F1D1A", "#6B6459"
+GREEN, ORANGE, BLUE, YELLOW, PINK = "#1F6F6B", "#C0492F", "#3A4F7A", "#B98900", "#9A5B3A"
+
+plt.rcParams.update({
+    "font.family": "DejaVu Serif", "mathtext.fontset": "dejavuserif",
+    "axes.titleweight": "bold", "font.size": 12,
+})
 
 
 # --------------------------------------------------------------------------
@@ -199,13 +204,11 @@ def fig_velocity(results: list[dict]) -> None:
                     label="Tracker, 5 videos" if i == 0 else None)
         x = np.linspace(0, 0.97 * ideal.x_tip, 400)
         ax.plot(x, ideal.v(x), color=BLUE, lw=2, label="ideal model, I = (3/10) m R²")
-        ax.plot(x, fit.v(x), color=PINK, lw=1.4, ls="--", label=f"fit, I = {res['k_fit']:.2f} m R²")
-        ax.axvspan(FIT_WINDOW[0], FIT_WINDOW[1] * ideal.x_tip, color=FG, alpha=0.04, lw=0)
-        style(ax, "distance from release x (cm)", "CM speed (cm/s)",
-              f"opening angle {angle}°   ·   RMS error {res['rmse_ideal']:.1f} cm/s")
+        style(ax, "distance from release x (cm)", "CM speed (cm/s)", f"α = {angle}°")
         ax.set_xlim(0, ideal.x_tip)
         ax.set_ylim(0, 62)
-        ax.legend(fontsize=8, facecolor=BG, edgecolor=GRID, labelcolor=FG, loc="upper right")
+        if angle == 34:
+            ax.legend(fontsize=8.5, facecolor=BG, edgecolor=GRID, labelcolor=FG, loc="upper right")
     fig.tight_layout()
     fig.savefig(FIG_DIR / "velocity_vs_angle.png", dpi=150, facecolor=BG)
     plt.close(fig)
@@ -302,14 +305,14 @@ def animate(angle: int = 44, k_fit: float | None = None, x_end: float = 20.0,
     ax_side.plot(xr, s.H(xr), color=ORANGE, lw=3, zorder=5, solid_capstyle="round")
     ax_side.axhline(s.h(0), color=GREEN, lw=0.9, ls=":", alpha=0.7, xmin=0.02, xmax=0.98)
     ax_side.axhline(s.H1, color=ORANGE, lw=0.9, ls=":", alpha=0.7, xmin=0.02, xmax=0.98)
-    body = Circle((0, s.h(0)), s.R, fc="#d9b98a", ec="#f3dfbf", lw=1.5, alpha=0.9, zorder=2)
+    body = Circle((0, s.h(0)), s.R, fc="#E8C56B", ec="#F0E3C8", lw=1.5, alpha=0.9, zorder=2)
     roll = Circle((0, s.h(0)), s.R, fc="none", ec=BG, lw=1.1, ls=(0, (3, 2)), zorder=4)
     ax_side.add_patch(body)
     ax_side.add_patch(roll)
-    spokes = [ax_side.plot([], [], color="#8a6a3c", lw=1.2, zorder=3)[0] for _ in range(3)]
+    spokes = [ax_side.plot([], [], color="#9A7B4F", lw=1.2, zorder=3)[0] for _ in range(3)]
     trail_cm, = ax_side.plot([], [], color=GREEN, lw=2.6, zorder=7)
-    dot_cm, = ax_side.plot([], [], "o", color=GREEN, ms=9, mec="white", mew=1.2, zorder=8)
-    dot_ct, = ax_side.plot([], [], "o", color=ORANGE, ms=7, mec="white", mew=1, zorder=8)
+    dot_cm, = ax_side.plot([], [], "o", color=GREEN, ms=9, mec=BG, mew=1.2, zorder=8)
+    dot_ct, = ax_side.plot([], [], "o", color=ORANGE, ms=7, mec=BG, mew=1, zorder=8)
     txt_cm = ax_side.text(xlim[0] + 0.6, s.H1 + 2 * s.R + 0.2, "", color=GREEN, fontsize=11, fontweight="bold", va="top")
     txt_rl = ax_side.text(xlim[0] + 0.6, 2.0, "", color=ORANGE, fontsize=11, fontweight="bold")
 
@@ -323,11 +326,11 @@ def animate(angle: int = 44, k_fit: float | None = None, x_end: float = 20.0,
     ax_top.tick_params(labelbottom=False, length=0)
     for sign in (1, -1):
         ax_top.plot(xr, sign * xr * np.tan(s.half), color=ORANGE, lw=3, zorder=3, solid_capstyle="round")
-    rhomb = Polygon(np.zeros((4, 2)), closed=True, fc="#d9b98a", ec="#f3dfbf", lw=1.5, alpha=0.9, zorder=2)
+    rhomb = Polygon(np.zeros((4, 2)), closed=True, fc="#E8C56B", ec="#F0E3C8", lw=1.5, alpha=0.9, zorder=2)
     ax_top.add_patch(rhomb)
-    axis_ln, = ax_top.plot([], [], color="#8a6a3c", lw=1, ls="--", zorder=2)
-    contacts, = ax_top.plot([], [], "o", color=ORANGE, ms=8, mec="white", mew=1, zorder=5)
-    cm_top, = ax_top.plot([], [], "o", color=GREEN, ms=8, mec="white", mew=1.2, zorder=6)
+    axis_ln, = ax_top.plot([], [], color="#9A7B4F", lw=1, ls="--", zorder=2)
+    contacts, = ax_top.plot([], [], "o", color=ORANGE, ms=8, mec=BG, mew=1, zorder=5)
+    cm_top, = ax_top.plot([], [], "o", color=GREEN, ms=8, mec=BG, mew=1.2, zorder=6)
     txt_r = ax_top.text(xlim[0] + 0.6, s.Lc + 0.2, "", color=FG, fontsize=10.5, va="top")
 
     # --- energy bar ------------------------------------------------------
@@ -355,7 +358,7 @@ def animate(angle: int = 44, k_fit: float | None = None, x_end: float = 20.0,
     if k_fit:
         ax_v.plot(xs, Setup(angle, k=k_fit).v(xs), color=PINK, lw=1.3, ls="--", label=f"fit, I = {k_fit:.2f} m R²")
     pts_v, = ax_v.plot([], [], "o", ms=3.5, color=YELLOW, alpha=0.75, mew=0, label="Tracker, 5 videos")
-    head_v, = ax_v.plot([], [], "o", color=BLUE, ms=7, mec="white", mew=1)
+    head_v, = ax_v.plot([], [], "o", color=BLUE, ms=7, mec=BG, mew=1)
     ax_v.legend(fontsize=8.5, facecolor=BG, edgecolor=GRID, labelcolor=FG, loc="lower center", ncols=1)
     run_x = np.concatenate([r.x.to_numpy() for r in runs])
     run_v = np.concatenate([r.v.to_numpy() for r in runs])

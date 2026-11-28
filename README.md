@@ -8,7 +8,7 @@
 
 ## Motivation
 
-**What you drop on a ramp goes down. This object goes up.**
+**Everything on a ramp rolls down. This cone rolls up — and it is not a paradox.**
 
 <p align="center">
   <img src="figures/comparison.gif" alt="Left: cylinder rolling down a slope. Right: double cone rolling up diverging V-rails." width="90%">
@@ -17,7 +17,7 @@
 <sub>Left: a cylinder released on a slope rolls downward, as expected.
 Right: a double cone placed at the low end of two diverging rails rolls toward the high end.</sub>
 
-As the rails open in a V, the contact points slide from the wide equator of the cone toward its thin tips — the cone sinks between the rails. If it sinks faster than the rails rise, the centre of mass goes **down** the whole time. No energy violation; the cone rolls downhill like everything else.
+It looks like a paradox, but it is not. As the rails open in a V, the contact points slide from the wide equator of the cone toward its thin tips — the cone sinks between the rails. If it sinks faster than the rails rise, the centre of mass goes **down** the whole time. No energy violation; the cone rolls downhill like everything else.
 
 <p align="center">
   <img src="figures/double_cone.gif" alt="Animated model of the double cone: side view, top view, speed and height over time, with tracked video data overlaid." width="100%">
@@ -71,7 +71,7 @@ Full derivation and equation of motion: **[docs/model.pdf](docs/model.pdf)**.
 Large wooden cone ($R = 4.7$ cm, $L_c = 10.5$ cm), rails $L_p = 55$ cm, $H_1 = 4$ cm, $H_2 = 7$ cm, four opening angles. Five videos per angle tracked frame by frame with [Tracker](https://physlets.org/tracker/).
 
 <p align="center">
-  <img src="figures/velocity_vs_angle.png" alt="Measured CM speed vs position for four opening angles, with ideal model and one-parameter fit overlaid" width="92%">
+  <img src="figures/velocity_vs_angle.png" alt="Measured CM speed vs position for four opening angles, compared with the ideal model" width="92%">
 </p>
 
 Values from `python3 double_cone.py`:
@@ -118,4 +118,4 @@ python3 comparison.py
 
 ## License
 
-MIT. Experimental data: Physics I lab project, Universidad Industrial de Santander, 2022. Model, code and analysis: Daniel Parra Parra, 2026.
+MIT. Experimental data: Physics I lab project, 2022. Model, code and analysis: Daniel Parra Parra, 2026.

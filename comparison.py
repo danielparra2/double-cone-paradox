@@ -36,14 +36,19 @@ sys.path.insert(0, str(ROOT))
 from double_cone import Setup, rk4, G
 
 # ── Style ──────────────────────────────────────────────────────────────────────
-BG   = "#0d1117"
-GRID = "#21262d"
-FG   = "#c9d1d9"
-MUTED= "#8b949e"
-BLUE = "#58A6FF"
-GREEN= "#39D353"
-ORANGE="#F0883E"
-YELLOW="#E3B341"
+BG   = "#FAF7F0"
+GRID = "#D8D0C0"
+FG   = "#1F1D1A"
+MUTED= "#6B6459"
+BLUE = "#3A4F7A"
+GREEN= "#1F6F6B"
+ORANGE="#C0492F"
+YELLOW="#B98900"
+
+plt.rcParams.update({
+    "font.family": "DejaVu Serif", "mathtext.fontset": "dejavuserif",
+    "axes.titleweight": "bold", "font.size": 12,
+})
 
 # ── Simulation parameters ──────────────────────────────────────────────────────
 FPS       = 20
@@ -85,7 +90,7 @@ cone_phi = np.interp(cone_x, x_rk4,
 
 # ── Figure layout ──────────────────────────────────────────────────────────────
 fig, (ax_cyl, ax_cone) = plt.subplots(
-    1, 2, figsize=(11, 5.5), dpi=90, facecolor=BG
+    1, 2, figsize=(12, 6), dpi=100, facecolor=BG
 )
 fig.subplots_adjust(left=0.04, right=0.97, top=0.88, bottom=0.08, wspace=0.14)
 
@@ -131,7 +136,7 @@ def cyl_centre(s):
     return cx, cy
 
 cx0, cy0 = cyl_centre(0)
-cyl_body = Circle((cx0, cy0), CYL_R, fc=BLUE, ec="#aaccff", lw=1.5, alpha=0.9, zorder=4)
+cyl_body = Circle((cx0, cy0), CYL_R, fc=BLUE, ec="#B7C3D8", lw=1.5, alpha=0.9, zorder=4)
 ax_cyl.add_patch(cyl_body)
 spokes_cyl = [ax_cyl.plot([], [], color=BG, lw=1.5, zorder=5)[0] for _ in range(4)]
 trail_cyl, = ax_cyl.plot([], [], color=GREEN, lw=2, zorder=3, alpha=0.7)
@@ -170,15 +175,15 @@ ax_cone.axhline(cone.h(0), color=GREEN, lw=0.9, ls=":", alpha=0.5)
 
 # Cone graphics (circle cross-section at contact height)
 R0 = cone.R
-cone_body = Circle((0, cone.h(0)), R0, fc=YELLOW, ec="#ffe58a", lw=1.5, alpha=0.88, zorder=4)
+cone_body = Circle((0, cone.h(0)), R0, fc=YELLOW, ec="#EBD48A", lw=1.5, alpha=0.88, zorder=4)
 ax_cone.add_patch(cone_body)
 spokes_cone = [ax_cone.plot([], [], color=BG, lw=1.5, zorder=5)[0] for _ in range(4)]
 trail_cone, = ax_cone.plot([], [], color=GREEN, lw=2, zorder=3, alpha=0.7)
 
 label_cone = ax_cone.text(
-    0.5, 0.05, "CM goes DOWN ↓  —  cone goes RIGHT →",
+    0.02, 0.95, "CM goes DOWN ↓   ·   cone goes RIGHT →",
     transform=ax_cone.transAxes,
-    ha="center", color=GREEN, fontsize=9, fontweight="bold",
+    ha="left", va="top", color=GREEN, fontsize=9.5, fontweight="bold",
 )
 
 # ── Arrow annotations (static) ─────────────────────────────────────────────────
@@ -192,8 +197,8 @@ ax_cyl.annotate(
     color=MUTED, fontsize=8,
 )
 
-ax_cone.text(-1.5, cone.H(0) + 0.15, "LOW", color=MUTED, fontsize=8)
-ax_cone.text(X_END_CONE - 1, cone.H(X_END_CONE) + 0.15, "HIGH", color=MUTED, fontsize=8)
+ax_cone.text(-1.8, cone.H(0) - 0.35, "LOW", color=MUTED, fontsize=8)
+ax_cone.text(X_END_CONE + 0.3, cone.H(X_END_CONE) + 0.45, "HIGH", color=MUTED, fontsize=8)
 
 
 # ── Draw function ──────────────────────────────────────────────────────────────
